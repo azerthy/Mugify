@@ -155,7 +155,7 @@ class Player(private val context: Context) {
         val now = current
         if (now?.id == song.id) {
             media?.release(); media = null
-            queue = emptyList(); index = 0; setPlaying(false)
+            queue = emptyList(); index = 0; updateState(false)
         } else {
             queue = queue.filter { it.id != song.id }
             index = queue.indexOfFirst { it.id == now?.id }.coerceAtLeast(0)
@@ -182,10 +182,10 @@ class Player(private val context: Context) {
                 setOnCompletionListener { ended() }
                 start()
             }
-            setPlaying(true)
+            updateState(true)
             update(song.copy(played = System.currentTimeMillis()))
         } catch (e: Exception) {
-            setPlaying(false)
+            updateState(false)
         }
     }
 
@@ -196,7 +196,7 @@ class Player(private val context: Context) {
             return
         }
         if (m.isPlaying) m.pause() else m.start()
-        setPlaying(m.isPlaying)
+        updateState(m.isPlaying)
     }
 
     fun step(n: Int) {
@@ -210,13 +210,13 @@ class Player(private val context: Context) {
         when {
             repeat == 2 -> media?.start()
             index < queue.lastIndex || repeat == 1 -> step(1)
-            else -> setPlaying(false)
+            else -> updateState(false)
         }
     }
 
     fun seek(f: Float) { media?.let { it.seekTo((f * it.duration).toInt()) } }
 
-    private fun setPlaying(value: Boolean) {
+    private fun updateState(value: Boolean) {
         playing = value
         val actions = PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or
             PlaybackState.ACTION_PLAY_PAUSE or PlaybackState.ACTION_SKIP_TO_NEXT or
